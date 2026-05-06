@@ -1,0 +1,256 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);color:var(--color-text-primary)}
+.app{padding:1rem 0 2rem}
+.header{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem 1.5rem;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between}
+.header-left h1{font-size:18px;font-weight:500;margin-bottom:2px}
+.header-left p{font-size:13px;color:var(--color-text-secondary)}
+.cgpa-badge{background:#E6F1FB;color:#0C447C;border-radius:var(--border-radius-md);padding:8px 20px;text-align:center}
+.cgpa-badge .num{font-size:28px;font-weight:500;line-height:1}
+.cgpa-badge .lbl{font-size:11px;margin-top:2px;color:#185FA5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1rem}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px}
+.stat .val{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.stat .lbl{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.semester{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:1rem;overflow:hidden}
+.sem-header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)}
+.sem-name{font-weight:500;font-size:14px;flex:1}
+.sem-gpa-pill{background:#E6F1FB;color:#0C447C;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:500}
+.sem-gpa-pill.good{background:#E1F5EE;color:#085041}
+.sem-gpa-pill.mid{background:#FAEEDA;color:#633806}
+.sem-gpa-pill.low{background:#FCEBEB;color:#791F1F}
+.course-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.course-table th{font-size:11px;color:var(--color-text-secondary);text-align:left;padding:8px 12px;border-bottom:0.5px solid var(--color-border-tertiary);text-transform:uppercase;letter-spacing:0.04em;font-weight:400}
+.course-table td{padding:8px 10px;font-size:13px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:middle}
+.course-table tr:last-child td{border-bottom:none}
+.course-table input,.course-table select{width:100%;background:transparent;border:none;font-size:13px;color:var(--color-text-primary);font-family:var(--font-sans);padding:2px 0;outline:none}
+.course-table input:focus,.course-table select:focus{background:var(--color-background-secondary);border-radius:4px;padding:2px 4px}
+.course-table select option{background:var(--color-background-primary)}
+.gp-cell{font-weight:500;color:#185FA5;font-size:13px}
+.btn-icon{background:transparent;border:none;cursor:pointer;color:var(--color-text-secondary);padding:4px;border-radius:4px;font-size:16px;line-height:1;display:flex;align-items:center}
+.btn-icon:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.btn-icon.danger:hover{background:#FCEBEB;color:#A32D2D}
+.add-course-row{padding:10px 16px;border-top:0.5px solid var(--color-border-tertiary)}
+.btn-add-course{display:inline-flex;align-items:center;gap:6px;background:transparent;border:0.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-md);padding:6px 14px;font-size:13px;cursor:pointer;color:var(--color-text-secondary);font-family:var(--font-sans);width:100%;justify-content:center}
+.btn-add-course:hover{background:var(--color-background-secondary);color:var(--color-text-primary);border-style:solid}
+.btn-add-sem{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:transparent;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:12px;font-size:14px;cursor:pointer;color:var(--color-text-primary);font-family:var(--font-sans);margin-bottom:1rem}
+.btn-add-sem:hover{background:var(--color-background-secondary)}
+.grade-ref{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 16px;margin-bottom:1rem}
+.grade-ref-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.04em}
+.grade-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.grade-chip{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:6px;padding:4px 6px;text-align:center}
+.grade-chip .gl{font-size:12px;font-weight:500;color:var(--color-text-primary)}
+.grade-chip .gp{font-size:11px;color:#185FA5}
+.grade-chip .gr{font-size:10px;color:var(--color-text-tertiary)}
+.empty-state{text-align:center;padding:2rem;color:var(--color-text-tertiary);font-size:13px}
+.sem-title-input{background:transparent;border:none;font-weight:500;font-size:14px;color:var(--color-text-primary);font-family:var(--font-sans);flex:1;min-width:0;outline:none;padding:0}
+.sem-title-input:focus{background:var(--color-background-primary);border-radius:4px;padding:0 4px}
+</style>
+
+<div class="app">
+  <h2 class="sr-only">RUET CGPA Calculator — add semesters and courses to compute your CGPA</h2>
+
+  <div class="header">
+    <div class="header-left">
+      <h1>RUET CGPA Calculator</h1>
+      <p>Rajshahi University of Engineering & Technology</p>
+    </div>
+    <div class="cgpa-badge">
+      <div class="num" id="main-cgpa">—</div>
+      <div class="lbl">Current CGPA</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="val" id="s-total-cr">0.0</div><div class="lbl">Total credits</div></div>
+    <div class="stat"><div class="val" id="s-sems">0</div><div class="lbl">Semesters</div></div>
+    <div class="stat"><div class="val" id="s-courses">0</div><div class="lbl">Total courses</div></div>
+  </div>
+
+  <div class="grade-ref">
+    <div class="grade-ref-title">RUET grade reference</div>
+    <div class="grade-grid" id="grade-grid"></div>
+  </div>
+
+  <div id="semesters-container"></div>
+
+  <button class="btn-add-sem" onclick="addSemester()">
+    <i class="ti ti-plus" aria-hidden="true"></i> Add new semester
+  </button>
+</div>
+
+<script>
+const GRADES=[
+  {l:'A+',p:4.00,r:'80–100'},{l:'A',p:3.75,r:'75–79'},
+  {l:'A-',p:3.50,r:'70–74'},{l:'B+',p:3.25,r:'65–69'},
+  {l:'B',p:3.00,r:'60–64'},{l:'B-',p:2.75,r:'55–59'},
+  {l:'C+',p:2.50,r:'50–54'},{l:'C',p:2.25,r:'45–49'},
+  {l:'D',p:2.00,r:'40–44'},{l:'F',p:0.00,r:'<40'}
+];
+
+let data={sems:[],nextSemId:1,nextCourseId:1};
+
+function buildGradeGrid(){
+  document.getElementById('grade-grid').innerHTML=GRADES.map(g=>
+    `<div class="grade-chip"><div class="gl">${g.l}</div><div class="gp">${g.p.toFixed(2)}</div><div class="gr">${g.r}</div></div>`
+  ).join('');
+}
+
+function gradeOpts(sel){
+  return GRADES.map(g=>`<option value="${g.p}" ${sel==g.p?'selected':''}>${g.l}</option>`).join('');
+}
+
+function gpClass(gpa){
+  if(gpa>=3.5)return'good';
+  if(gpa>=2.5)return'mid';
+  if(gpa>0)return'low';
+  return'';
+}
+
+function calcSemGPA(sem){
+  let pts=0,cr=0;
+  sem.courses.forEach(c=>{pts+=c.gp*c.cr;cr+=c.cr;});
+  return cr>0?pts/cr:0;
+}
+
+function calcCGPA(){
+  let pts=0,cr=0;
+  data.sems.forEach(s=>{
+    s.courses.forEach(c=>{pts+=c.gp*c.cr;cr+=c.cr;});
+  });
+  return cr>0?pts/cr:0;
+}
+
+function updateStats(){
+  let cr=0,courses=0;
+  data.sems.forEach(s=>{s.courses.forEach(c=>{cr+=c.cr;courses++;});});
+  const cgpa=calcCGPA();
+  const el=document.getElementById('main-cgpa');
+  el.textContent=cr>0?cgpa.toFixed(2):'—';
+  el.style.color=cr>0?(cgpa>=3.5?'#085041':cgpa>=2.5?'#633806':'#791F1F'):'';
+  document.getElementById('s-total-cr').textContent=cr.toFixed(1);
+  document.getElementById('s-sems').textContent=data.sems.length;
+  document.getElementById('s-courses').textContent=courses;
+}
+
+function addSemester(){
+  const name=`Semester ${data.nextSemId}`;
+  data.sems.push({id:data.nextSemId++,name,courses:[]});
+  renderAll();
+}
+
+function removeSemester(id){
+  data.sems=data.sems.filter(s=>s.id!==id);
+  renderAll();
+}
+
+function addCourse(semId){
+  const sem=data.sems.find(s=>s.id===semId);
+  if(!sem)return;
+  sem.courses.push({id:data.nextCourseId++,name:'',cr:3,gp:4.00});
+  renderAll();
+}
+
+function removeCourse(semId,cId){
+  const sem=data.sems.find(s=>s.id===semId);
+  if(!sem)return;
+  sem.courses=sem.courses.filter(c=>c.id!==cId);
+  renderAll();
+}
+
+function updateField(semId,cId,field,val){
+  const sem=data.sems.find(s=>s.id===semId);
+  if(!sem)return;
+  const course=sem.courses.find(c=>c.id===cId);
+  if(!course)return;
+  if(field==='cr')course.cr=parseFloat(val)||0;
+  else if(field==='gp')course.gp=parseFloat(val)||0;
+  else if(field==='name')course.name=val;
+  partialUpdate(semId);
+}
+
+function updateSemName(semId,val){
+  const sem=data.sems.find(s=>s.id===semId);
+  if(sem)sem.name=val;
+}
+
+function partialUpdate(semId){
+  const sem=data.sems.find(s=>s.id===semId);
+  if(!sem)return;
+  const gpa=calcSemGPA(sem);
+  const pill=document.getElementById('gpa-pill-'+semId);
+  if(pill){
+    pill.textContent=sem.courses.length>0?'GPA: '+gpa.toFixed(2):'GPA: —';
+    pill.className='sem-gpa-pill '+(sem.courses.length>0?gpClass(gpa):'');
+  }
+  sem.courses.forEach(c=>{
+    const el=document.getElementById('gp-disp-'+c.id);
+    if(el)el.textContent=c.gp.toFixed(2);
+    const pts=document.getElementById('pts-disp-'+c.id);
+    if(pts)pts.textContent=(c.gp*c.cr).toFixed(2);
+  });
+  updateStats();
+}
+
+function renderAll(){
+  const container=document.getElementById('semesters-container');
+  if(data.sems.length===0){
+    container.innerHTML='<div class="empty-state"><i class="ti ti-calendar" aria-hidden="true" style="font-size:32px;display:block;margin-bottom:8px"></i>No semesters yet — click "Add new semester" to start</div>';
+    updateStats();return;
+  }
+  container.innerHTML=data.sems.map(sem=>{
+    const gpa=calcSemGPA(sem);
+    const pillCls=sem.courses.length>0?gpClass(gpa):'';
+    const gpaText=sem.courses.length>0?'GPA: '+gpa.toFixed(2):'GPA: —';
+    const rows=sem.courses.length===0
+      ?`<tr><td colspan="5" style="text-align:center;padding:1.5rem;color:var(--color-text-tertiary);font-size:13px">No courses — add one below</td></tr>`
+      :sem.courses.map(c=>`
+        <tr>
+          <td style="width:36%"><input type="text" placeholder="e.g. Mathematics I" value="${c.name.replace(/"/g,'&quot;')}" oninput="updateField(${sem.id},${c.id},'name',this.value)" /></td>
+          <td style="width:15%">
+            <select onchange="updateField(${sem.id},${c.id},'cr',this.value)">
+              ${[0.75,1,1.5,2,2.5,3,3.5,4,4.5,5].map(v=>`<option value="${v}" ${c.cr==v?'selected':''}>${v}</option>`).join('')}
+            </select>
+          </td>
+          <td style="width:20%">
+            <select onchange="updateField(${sem.id},${c.id},'gp',this.value)">
+              ${gradeOpts(c.gp)}
+            </select>
+          </td>
+          <td style="width:14%" class="gp-cell" id="gp-disp-${c.id}">${c.gp.toFixed(2)}</td>
+          <td style="width:15%;text-align:right;display:flex;align-items:center;justify-content:flex-end;gap:6px">
+            <span style="font-size:13px;color:var(--color-text-secondary)" id="pts-disp-${c.id}">${(c.gp*c.cr).toFixed(2)}</span>
+            <button class="btn-icon danger" onclick="removeCourse(${sem.id},${c.id})" aria-label="Remove course"><i class="ti ti-trash" style="font-size:15px"></i></button>
+          </td>
+        </tr>`).join('');
+    return`<div class="semester">
+      <div class="sem-header">
+        <i class="ti ti-book" aria-hidden="true" style="font-size:16px;color:var(--color-text-secondary)"></i>
+        <input class="sem-title-input" type="text" value="${sem.name.replace(/"/g,'&quot;')}" oninput="updateSemName(${sem.id},this.value)" aria-label="Semester name" />
+        <span class="sem-gpa-pill ${pillCls}" id="gpa-pill-${sem.id}">${gpaText}</span>
+        <button class="btn-icon danger" onclick="removeSemester(${sem.id})" aria-label="Remove semester"><i class="ti ti-x" style="font-size:16px"></i></button>
+      </div>
+      <table class="course-table">
+        <thead><tr>
+          <th>Course name</th>
+          <th>Credits</th>
+          <th>Grade</th>
+          <th>Grade point</th>
+          <th style="text-align:right">Points earned</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      <div class="add-course-row">
+        <button class="btn-add-course" onclick="addCourse(${sem.id})">
+          <i class="ti ti-plus" aria-hidden="true" style="font-size:14px"></i> Add course
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+  updateStats();
+}
+
+buildGradeGrid();
+addSemester();
+</script>
